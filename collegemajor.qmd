@@ -306,12 +306,45 @@ ggplot(augment_log_fit, aes(x = ai_exposure_image, y = .resid)) +
        y = "Residuals",
        title = "Residuals vs. Image Exposure (Log Model)")
 ```
+```{R}
+#| label: vif-cooksd
+vif_results <- car::vif(log_fit)
+
+kable(
+  as.data.frame(vif_results),
+  digits = 3,
+  caption = "Generalized Variance Inflation Factors for Transformed Model"
+)
+
+influence_results <- tibble(
+  Observation = seq_along(resid(log_fit)),
+  Standardized_Residual = rstandard(log_fit),
+  Leverage = hatvalues(log_fit),
+  Cooks_Distance = cooks.distance(log_fit)
+)
+
+kable(
+  influence_results |>
+    arrange(desc(Cooks_Distance)) |>
+    slice_head(n = 5),
+  digits = 4,
+  caption = "Five Most Influential Observations"
+)
+```
 ::: {.callout-note appearance="simple" icon="false"}
 The vertical spread of residuals is more even compared to the base model, as the 
 residuals no longer fan out at high fitted values. 
 However, residuals are still tightly clustered at low fitted values and most
 spread out in the middle range, so the equal variance condition is only partly 
-met. Since we've only learned log transformation and I've spent way too long
-on this project already, I will just take this model (can't log the predictor 
-since they have negative values).
+met. Since we've only learned log transformation, I believe it will suffice. 
+For the VIF of language and image exposure,
+the VIF is a little high, especially for language exposure. However, they are 
+still below the benchmark of 10, which indicates that the multicollinearity
+situation is just moderate. The VIF for the CIP family predictor is larger
+than 10, but because it has 37 levels (36 indicator variables), its cutoff isn't
+the usual 10. The adjusted GVIF (right most column) is only 1.036, which is way
+below 5 and 10. As for Cook's Distance, every point is below 0.15, which means
+there is no influential point to be wary of 
 :::
+
+
