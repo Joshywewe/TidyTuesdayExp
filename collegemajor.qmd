@@ -347,4 +347,52 @@ below 5 and 10. As for Cook's Distance, every point is below 0.15, which means
 there is no influential point to be wary of 
 :::
 
+```{R}
+#| fig-width: 7
+#| fig-height: 6
+fields <- c("Engineering", "Business", "Health Professions",
+                 "Biological Sciences", "Interdisciplinary")
+
+plot_maker <- function(var, var2, x_lab) {
+  grid <- expand_grid(
+    x = seq(min(ai_salary_majors[[var]]), max(ai_salary_majors[[var]]), length.out = 100),
+    broad_field_short = fields
+  ) |>
+    mutate(!!var := x, !!var2 := mean(ai_salary_majors[[var2]]))
+
+  preds <- grid |>
+    mutate(fit = exp(predict(log_fit, newdata = grid))) 
+
+  ggplot(preds, aes(x = x, y = fit, color = broad_field_short, linetype = broad_field_short)) +
+    geom_rug(data = ai_salary_majors, aes(x = .data[[var]]), inherit.aes = FALSE,
+             alpha = 0.3, sides = "b") +
+    geom_line(linewidth = 1) +
+    scale_y_continuous(labels = scales::label_dollar(scale = 1e-3, suffix = "k")) +
+    labs(x = x_lab, y = "Predicted median starting salary", color = "CIP family",
+         linetype = "CIP family") +
+    theme_minimal()
+}
+
+p_lang <- plot_maker("ai_exposure_language", "ai_exposure_image", "Language exposure") +
+  labs(title = "Language exposure")
+p_img <- plot_maker("ai_exposure_image", "ai_exposure_language", "Image exposure") +
+  labs(title = "Image exposure", y = NULL)
+
+adj_r2 <- glance(log_fit)$adj.r.squared
+
+p_lang + p_img +
+  plot_layout(guides = "collect") +
+  plot_annotation(
+    subtitle = paste0("Log-salary model with language exposure, image exposure, and CIP family  |  Adjusted R-squared = ",
+                      round(adj_r2, 3)),
+    caption = paste0("Lines show 5 of the 37 CIP families in the model. Plotting all 37 would be too cramped, \n",
+                     "so I chose the CIP families that are most relevant to Duke students.\n",
+                     "The other exposure score is held at its mean.\nThe tick marks at the bottom of the x axis show the exposure scores of the 285 majors.\n",
+                     "The model is in log-scale, but the graph shows dollars (in linear), hence the curved lines")
+  ) &
+  coord_cartesian(ylim = c(18000, 92000)) &
+  theme(legend.position = "bottom",
+        plot.caption = element_text(hjust = 0, color = "grey20"))
+```
+```
 
