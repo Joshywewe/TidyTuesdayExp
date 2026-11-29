@@ -397,7 +397,7 @@ visual <- p_lang + p_img +
 visual
 
 dir.create("images", showWarnings = FALSE)
-ggsave("images/effect-plot.png", visual,
+ggsave("images/visual.png", visual,
        width = 10, height = 5.5, dpi = 300, bg = "white")
 ```
 
