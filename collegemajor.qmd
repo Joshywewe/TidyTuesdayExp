@@ -380,7 +380,7 @@ p_img <- plot_maker("ai_exposure_image", "ai_exposure_language", "Image exposure
 
 adj_r2 <- glance(log_fit)$adj.r.squared
 
-p_lang + p_img +
+visual <- p_lang + p_img +
   plot_layout(guides = "collect") +
   plot_annotation(
     subtitle = paste0("Log-salary model with language exposure, image exposure, and CIP family  |  Adjusted R-squared = ",
@@ -393,6 +393,11 @@ p_lang + p_img +
   coord_cartesian(ylim = c(18000, 92000)) &
   theme(legend.position = "bottom",
         plot.caption = element_text(hjust = 0, color = "grey20"))
-```
+
+visual
+
+dir.create("images", showWarnings = FALSE)
+ggsave("images/effect-plot.png", visual,
+       width = 10, height = 5.5, dpi = 300, bg = "white")
 ```
 
