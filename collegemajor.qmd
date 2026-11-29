@@ -401,3 +401,4 @@ ggsave("images/visual.png", visual,
        width = 10, height = 5.5, dpi = 300, bg = "white")
 ```
 
+
